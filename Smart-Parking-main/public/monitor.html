@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Parking UPI - Monitor</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #10243a;
+      min-height: 100vh;
+      padding: 35px;
+    }
+
+    header {
+      background: #10243a;
+      color: white;
+      padding: 28px 35px;
+      border-radius: 16px;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #b8cadb;
+      font-size: 16px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 35px;
+    }
+
+    .summary-card {
+      background: white;
+      padding: 28px;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    }
+
+    .summary-card p {
+      color: #64748b;
+      font-size: 17px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card h2 {
+      font-size: 48px;
+    }
+
+    .occupied h2 {
+      color: #2563eb;
+    }
+
+    .available h2 {
+      color: #16a34a;
+    }
+
+    .capacity h2 {
+      color: #10243a;
+    }
+
+    .section-title {
+      font-size: 25px;
+      margin-bottom: 18px;
+    }
+
+    .areas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .area-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      border-left: 7px solid #64748b;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    }
+
+    .area-card h3 {
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .area-number {
+      font-size: 34px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .area-detail {
+      color: #64748b;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 17px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 20px;
+      transition: width 0.3s;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .green {
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .yellow {
+      color: #a16207;
+      background: #fef3c7;
+    }
+
+    .red {
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+
+    .gray {
+      color: #475569;
+      background: #e2e8f0;
+    }
+
+    #message {
+      text-align: center;
+      padding: 35px;
+      color: #64748b;
+      font-size: 18px;
+      background: white;
+      border-radius: 15px;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+      body {
+        padding: 18px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .areas {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 550px) {
+      .areas {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>SMART PARKING UPI</h1>
+    <p>MONITOR KETERSEDIAAN PARKIR</p>
+  </header>
+
+  <section class="summary">
+
+    <div class="summary-card capacity">
+      <p>Total Kapasitas</p>
+      <h2 id="totalCapacity">0</h2>
+    </div>
+
+    <div class="summary-card occupied">
+      <p>Kendaraan Terisi</p>
+      <h2 id="totalOccupied">0</h2>
+    </div>
+
+    <div class="summary-card available">
+      <p>Slot Tersedia</p>
+      <h2 id="totalAvailable">0</h2>
+    </div>
+
+  </section>
+
+  <h2 class="section-title">STATUS AREA PARKIR</h2>
+
+  <section id="areas" class="areas"></section>
+
+  <div id="message" style="display:none"></div>
+
+  <footer>
+    SMART PARKING UPI TASIKMALAYA
+    <br>
+    Data diperbarui secara otomatis
+  </footer>
+
+  <script>
+    const areasContainer = document.getElementById("areas");
+    const message = document.getElementById("message");
+
+    async function updateMonitor() {
+      try {
+        const response = await fetch("/api/areas");
+
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data parkir");
+        }
+
+        const areas = await response.json();
+
+        const activeAreas = areas.filter(area => area.enabled);
+
+        const hasData = area =>
+          area.capacity != null &&
+          Number.isFinite(Number(area.capacity)) &&
+          Number(area.capacity) > 0 &&
+          area.occupied != null &&
+          Number.isFinite(Number(area.occupied));
+
+        // [DIUBAH] Hanya area yang kameranya sedang memantau (live) yang dijumlahkan,
+        // supaya angka lama dari kamera yang mati tidak ikut terhitung.
+        const isLive = area => (area.monitoring || "live") === "live";
+
+        const validAreas = activeAreas.filter(area => hasData(area) && isLive(area));
+
+        const totalCapacity = validAreas.reduce(
+          (sum, area) => sum + Number(area.capacity), 0
+        );
+
+        const totalOccupied = validAreas.reduce(
+          (sum, area) => sum + Number(area.occupied), 0
+        );
+
+        const totalAvailable = validAreas.reduce(
+          (sum, area) => sum + Number(area.available), 0
+        );
+
+        document.getElementById("totalCapacity").textContent =
+          totalCapacity;
+
+        document.getElementById("totalOccupied").textContent =
+          totalOccupied;
+
+        document.getElementById("totalAvailable").textContent =
+          totalAvailable;
+
+        areasContainer.innerHTML = "";
+
+        if (activeAreas.length === 0) {
+          message.style.display = "block";
+          message.textContent = "Belum ada area parkir aktif.";
+          return;
+        }
+
+        message.style.display = "none";
+
+        activeAreas.forEach(area => {
+          const valid = validAreas.includes(area);
+
+          const capacity = valid ? Number(area.capacity) : 0;
+          const occupied = valid ? Number(area.occupied) : 0;
+          const available = valid ? Number(area.available) : 0;
+
+          const percentage = valid
+            ? Math.min(100, (occupied / capacity) * 100)
+            : 0;
+
+          let status = "Belum ada data";
+          let statusClass = "gray";
+          let barColor = "#94a3b8";
+
+          // [TAMBAHAN] Kamera mati / data tertunda: tampil abu-abu, angka disembunyikan
+          const notLive = hasData(area) && !isLive(area);
+          if (notLive) {
+            status = area.monitoring === "tertunda" ? "Data tertunda" : "Kamera mati";
+          }
+
+          let lastTime = "";
+          if (notLive && area.updatedAt) {
+            const d = new Date(area.lastReadingAt || area.updatedAt);
+            if (!Number.isNaN(d.getTime())) {
+              lastTime = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
+            }
+          }
+
+          if (valid) {
+            if (percentage >= 95) {
+              status = "Penuh";
+              statusClass = "red";
+              barColor = "#dc2626";
+            } else if (percentage >= 80) {
+              status = "Hampir Penuh";
+              statusClass = "yellow";
+              barColor = "#d97706";
+            } else {
+              status = "Tersedia";
+              statusClass = "green";
+              barColor = "#16a34a";
+            }
+          }
+
+          const card = document.createElement("article");
+          card.className = "area-card";
+          card.style.borderLeftColor = barColor;
+
+          card.innerHTML = `
+            <h3>${area.name}</h3>
+
+            <div class="area-number">
+              ${valid ? `${available} Slot` : "—"}
+            </div>
+
+            <p class="area-detail">
+              ${valid
+                ? `${occupied} terisi dari ${capacity} slot`
+                : notLive
+                ? (lastTime ? `Data terakhir ${lastTime}` : "&nbsp;")
+                : "Kapasitas belum diatur"}
+            </p>
+
+            <div class="progress">
+              <div class="progress-bar"
+                style="width:${percentage}%;background:${barColor}">
+              </div>
+            </div>
+
+            <span class="status ${statusClass}">
+              ${status}
+            </span>
+          `;
+
+          areasContainer.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error("Monitor error:", error);
+
+        message.style.display = "block";
+        message.textContent =
+          "Tidak dapat terhubung ke server. Mencoba kembali...";
+      }
+    }
+
+    // Ambil data pertama kali
+    updateMonitor();
+
+    // Perbarui setiap 3 detik
+    setInterval(updateMonitor, 3000);
+  </script>
+
+</body>
+</html>

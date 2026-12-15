@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard | Smart Parking</title>
+    <link rel="stylesheet" href="/global.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --area-a: #20c4d0;
+        --area-b: #ff8a32;
+        --area-c: #4798f5;
+        --area-d: #50b85a;
+        --area-e: #a875e8;
+        --area-f: #ffd43b;
+        --area-g: #ff7188;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system,
+          BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      /* =========================================
+         EMPAT KARTU RINGKASAN
+         ========================================= */
+      .dashboard-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 14px 0 14px;
+      }
+
+      .summary-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .summary-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.08);
+      }
+
+      .summary-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .summary-icon {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        font-size: 16px;
+      }
+
+      .summary-icon.blue {
+        color: #0284c7;
+        background: #e0f2fe;
+      }
+
+      .summary-icon.green {
+        color: #059669;
+        background: #d1fae5;
+      }
+
+      .summary-icon.orange {
+        color: #d97706;
+        background: #fef3c7;
+      }
+
+      .summary-icon.purple {
+        color: #7c3aed;
+        background: #ede9fe;
+      }
+
+      .summary-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 20px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      .summary-badge.green {
+        background: #d1fae5;
+        color: #047857;
+      }
+
+      .summary-badge.blue {
+        background: #e0f2fe;
+        color: #0284c7;
+      }
+
+      .summary-badge.orange {
+        background: #fef3c7;
+        color: #b45309;
+      }
+
+      .summary-badge.slate {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .summary-label {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .summary-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.15;
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+      }
+
+      .summary-unit {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 500;
+      }
+
+      .summary-mini-progress {
+        width: 100%;
+        height: 4px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+
+      .mini-bar-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.4s ease;
+      }
+
+      .mini-bar-fill.green {
+        background: linear-gradient(90deg, #10b981, #059669);
+      }
+
+      .mini-bar-fill.blue {
+        background: linear-gradient(90deg, #38bdf8, #2563eb);
+      }
+
+      .summary-footer-text {
+        font-size: 10.5px;
+        color: #94a3b8;
+        margin-top: 6px;
+        font-weight: 500;
+      }
+
+      .status-pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        animation: pulse-green 2s infinite;
+      }
+
+      /* Titik abu-abu diam saat belum ada data */
+      .status-pulse-dot.no-data {
+        background: #94a3b8;
+        animation: none;
+      }
+
+      .status-pulse-dot.warning {
+        background: #f59e0b;
+      }
+
+      .status-pulse-dot.full {
+        background: #ef4444;
+      }
+
+      @keyframes pulse-green {
+        0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        }
+        70% {
+          transform: scale(1);
+          box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+        }
+        100% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+        }
+      }
+
+      .summary-status {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .summary-status.available {
+        color: #059669;
+      }
+
+      .summary-status.warning {
+        color: #d97706;
+      }
+
+      .summary-status.full {
+        color: #dc2626;
+      }
+
+      .summary-status.no-data {
+        color: #64748b;
+      }
+
+      /* =========================================
+         JARAK ANTAR SECTION
+         ========================================= */
+      .parking-dashboard-card {
+        margin-top: 0;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+      }
+
+      .analytics-section {
+        margin: 0 0 16px;
+        padding: 14px 16px;
+      }
+
+      .dashboard-lower {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+        margin-bottom: 16px;
+      }
+
+      .dashboard-lower > .card {
+        min-width: 0;
+        height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        padding: 14px 16px;
+      }
+
+      .dashboard-lower > .card:first-child,
+      .dashboard-lower > .card:nth-child(2) {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* =========================================
+         KARTU DONAT AREA (HOVER INTERAKTIF)
+         ========================================= */
+      .parking-area-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .parking-area-card {
+        position: relative;
+        min-width: 0;
+        padding: 12px 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: var(--card-bg, #fff);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .parking-area-card:hover,
+      .parking-area-card:focus-within {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+        border-color: #cbd5e1;
+        z-index: 20;
+      }
+
+      .parking-area-heading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 4px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        background: var(--area-tint, #f1f5f9);
+      }
+
+      .parking-area-heading h3 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e293b;
+        text-align: center;
+      }
+
+      .parking-status {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 20px;
+        color: #fff;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+      }
+
+      .parking-status.available {
+        background: #10b981;
+      }
+
+      .parking-status.near-full {
+        background: #f59e0b;
+        color: #fff;
+      }
+
+      .parking-status.full {
+        background: #ef4444;
+      }
+
+      .parking-status.no-data {
+        background: #64748b;
+      }
+
+      .parking-area-summary {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0;
+      }
+
+      .parking-donut {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--parking-color) var(--parking-percent),
+          #e2e8f0 var(--parking-percent)
+        );
+        transition: background 0.4s ease;
+      }
+
+      .parking-donut::before {
+        content: "";
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--card-bg, #fff);
+      }
+
+      .parking-donut-center {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+      }
+
+      .parking-donut-center strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.1;
+      }
+
+      .parking-donut-center small {
+        font-size: 9px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      .parking-area-hint {
+        font-size: 10px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        margin-top: 6px;
+        font-weight: 500;
+        transition: color 0.2s ease;
+      }
+
+      .parking-area-card:hover .parking-area-hint {
+        color: #2563eb;
+      }
+
+      /* Popover rincian saat hover */
+      .parking-area-popover {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: 50%;
+        transform: translateX(-50%) translateY(6px);
+        width: 195px;
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 12px 14px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.3),
+          0 4px 6px -4px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease,
+          transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+        z-index: 100;
+      }
+
+      .parking-area-popover::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 6px;
+        border-style: solid;
+        border-color: #0f172a transparent transparent transparent;
+      }
+
+      .parking-area-card:hover .parking-area-popover,
+      .parking-area-card:focus-within .parking-area-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .popover-header {
+        font-size: 11px;
+        font-weight: 700;
+        color: #93c5fd;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .popover-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        padding: 3px 0;
+      }
+
+      .popover-row span {
+        color: #94a3b8;
+      }
+
+      .popover-row strong {
+        font-weight: 700;
+      }
+
+      /* =========================================
+         JUDUL KARTU & TOMBOL
+         ========================================= */
+      .parking-dashboard-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .parking-dashboard-heading .table-title {
+        margin-bottom: 5px;
+      }
+
+      /* =========================================
+         DENAH
+         ========================================= */
+      .area-map-small {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+      }
+
+      .area-map-small img,
+      .area-map-small svg,
+      .area-map-small canvas {
+        max-width: 100%;
+        height: auto;
+      }
+
+      .map-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin-top: 12px;
+      }
+
+      .map-legend-item {
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .area-color {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 5px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      .area-a { background: var(--area-a); }
+      .area-b { background: var(--area-b); }
+      .area-c { background: var(--area-c); }
+      .area-d { background: var(--area-d); }
+      .area-e { background: var(--area-e); }
+      .area-f { background: var(--area-f); }
+      .area-g { background: var(--area-g); }
+
+      /* =========================================
+         GRAFIK BATANG
+         ========================================= */
+      #capacityChart.bar-chart {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+
+      #capacityChart .vertical-chart-scroll {
+        width: 100%;
+        height: 100%;
+        min-height: 300px;
+        overflow: hidden;
+        padding: 12px 8px 28px 0;
+        box-sizing: border-box;
+      }
+
+      #capacityChart .vertical-chart {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        min-height: 260px;
+        box-sizing: border-box;
+      }
+
+      #capacityChart .chart-y-axis {
+        width: 42px;
+        flex: 0 0 42px;
+        height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-right: 8px;
+        box-sizing: border-box;
+      }
+
+      #capacityChart .chart-y-label {
+        font-size: 10px;
+        line-height: 1;
+        color: var(--muted, #84909f);
+        text-align: right;
+        transform: translateY(-50%);
+      }
+
+      #capacityChart .chart-plot {
+        position: relative;
+        height: 220px;
+        min-width: 0;
+        width: 0;
+        flex: 1 1 0;
+        border-bottom: 1px solid #dce2e8;
+        box-sizing: border-box;
+      }
+
+      #capacityChart .chart-grid-lines {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+
+      #capacityChart .chart-grid-line {
+        width: 100%;
+        border-top: 1px dashed #e5eaf0;
+      }
+
+      #capacityChart .chart-bars {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+      }
+
+      #capacityChart .chart-bar-item {
+        position: relative;
+        width: 0;
+        min-width: 0;
+        height: 100%;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #capacityChart .chart-bar-area {
+        position: relative;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      #capacityChart .chart-bar {
+        width: 26px;
+        max-width: 70%;
+        min-height: 0;
+        border-radius: 5px 5px 0 0;
+        transition: height 0.3s ease;
+      }
+
+      #capacityChart .chart-bar-value {
+        position: absolute;
+        font-size: 10px;
+        line-height: 1;
+        color: var(--text-color, #374151);
+        white-space: nowrap;
+        transform: translateY(-4px);
+      }
+
+      #capacityChart .chart-x-label {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-color, #374151);
+        white-space: nowrap;
+      }
+
+      .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+        font-size: 12px;
+      }
+
+      .chart-legend .legend-filled {
+        color: #64748b;
+      }
+
+      /* =========================================
+         LEGENDA STATUS PARKIR
+         ========================================= */
+      .parking-legend {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 18px;
+        font-size: 13px;
+        color: #64748b;
+      }
+
+      .parking-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .parking-legend i {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+        border-radius: 50%;
+      }
+
+      /* =========================================
+         ANALITIK KPI DAN MATRIKS
+         ========================================= */
+      .analytics-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .analytics-filter {
+        min-width: 150px;
+        padding: 8px 12px;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 8px;
+        background: var(--card-bg, #fff);
+        color: var(--text-color, #172033);
+        font: inherit;
+      }
+
+      .analytics-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 12px 0 14px;
+      }
+
+      .analytics-kpi {
+        min-width: 0;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .analytics-kpi:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px -2px rgba(15, 23, 42, 0.05);
+      }
+
+      .analytics-kpi-label {
+        display: block;
+        color: #64748b;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .analytics-kpi strong {
+        display: block;
+        margin: 4px 0 2px;
+        color: #0f172a;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.15;
+      }
+
+      .analytics-kpi small {
+        display: block;
+        color: #64748b;
+        font-size: 10.5px;
+        line-height: 1.35;
+      }
+
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .analytics-panel {
+        min-width: 0;
+        padding: 14px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: var(--card-bg, #fff);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+      }
+
+      .analytics-panel-wide {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+      }
+
+      .analytics-panel h3 {
+        margin: 0 0 3px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .analytics-panel-subtitle {
+        margin: 0 0 10px;
+        color: #64748b;
+        font-size: 10.5px;
+      }
+
+      .analytics-line-chart {
+        width: 100%;
+        min-height: 190px;
+        overflow-x: auto;
+      }
+
+      .analytics-line-svg {
+        width: 100%;
+        min-width: 520px;
+        height: 200px;
+        display: block;
+      }
+
+      .analytics-chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 9px;
+        min-height: 190px;
+        padding: 12px 4px 24px;
+        overflow-x: auto;
+      }
+
+      .analytics-bar-item {
+        flex: 1 0 34px;
+        min-width: 34px;
+        height: 155px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        position: relative;
+      }
+
+      .analytics-bar-value {
+        font-size: 10px;
+        color: #475569;
+        margin-bottom: 5px;
+        white-space: nowrap;
+      }
+
+      .analytics-bar {
+        width: min(28px, 70%);
+        min-height: 2px;
+        border-radius: 5px 5px 0 0;
+        background: #4798f5;
+      }
+
+      .analytics-bar-label {
+        position: absolute;
+        top: calc(100% + 7px);
+        font-size: 10px;
+        color: #64748b;
+        white-space: nowrap;
+      }
+
+      .analytics-matrix-wrap {
+        overflow-x: auto;
+      }
+
+      .analytics-matrix {
+        display: grid;
+        grid-template-columns: 52px repeat(11, minmax(38px, 1fr));
+        gap: 5px;
+        min-width: 540px;
+        align-items: center;
+      }
+
+      .matrix-head,
+      .matrix-row-label {
+        font-size: 10px;
+        color: #64748b;
+        text-align: center;
+        white-space: nowrap;
+        padding: 5px 2px;
+        font-weight: 600;
+      }
+
+      .matrix-row-label {
+        text-align: left;
+      }
+
+      .matrix-cell {
+        min-height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #334155;
+        background: #f1f5f9;
+        transition: transform 0.15s ease;
+      }
+
+      .matrix-cell:hover {
+        transform: scale(1.08);
+        z-index: 2;
+      }
+
+      .matrix-low { background: #dcfce7; color: #166534; }
+      .matrix-mid { background: #fef3c7; color: #92400e; }
+      .matrix-high { background: #fed7aa; color: #9a3412; }
+      .matrix-max { background: #fee2e2; color: #991b1b; }
+
+      .analytics-area-table {
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+      }
+
+      .analytics-area-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+        padding: 10px 12px;
+        border-bottom: 2px solid #e2e8f0;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .analytics-area-table th:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+      }
+
+      .analytics-area-table th:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+
+      .analytics-area-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: left;
+      }
+
+      .analytics-area-table tr:hover td {
+        background: #f8fafc;
+      }
+
+      .analytics-progress {
+        min-width: 70px;
+        height: 7px;
+        border-radius: 8px;
+        background: #e2e8f0;
+        overflow: hidden;
+      }
+
+      .analytics-progress span {
+        display: block;
+        height: 100%;
+        border-radius: 8px;
+        background: #059669;
+      }
+
+      .analytics-insight {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: 12px;
+      }
+
+      .analytics-insight p {
+        margin: 5px 0 0;
+        line-height: 1.6;
+      }
+
+      .analytics-empty {
+        padding: 24px 12px;
+        color: #64748b;
+        text-align: center;
+        font-size: 12px;
+        width: 100%;
+      }
+
+      /* =========================================
+         TABEL KELOLA AREA
+         (badge & pill belum ada di global.css)
+         ========================================= */
+      .area-id-pill {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 20px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .badge-success {
+        background: #dcfce7;
+        color: #15803d;
+      }
+
+      .badge-danger {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      /* =========================================
+         RESPONSIVE
+         ========================================= */
+      @media (max-width: 1200px) {
+        .parking-area-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1100px) {
+        .dashboard-summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 900px) {
+        .analytics-kpis {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .analytics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .parking-area-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 700px) {
+        .dashboard-lower {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .dashboard-lower > .card {
+          height: auto;
+        }
+
+        .vertical-chart-scroll {
+          min-height: 300px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .analytics-kpis {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+
+        .analytics-kpi {
+          padding: 11px;
+        }
+
+        .analytics-kpi strong {
+          font-size: 19px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .parking-dashboard-heading {
+          align-items: flex-start;
+        }
+
+        .summary-card {
+          padding: 12px 9px;
+        }
+
+        .summary-value {
+          font-size: 18px;
+        }
+
+        .summary-status {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+
+  <body data-protected="true">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/logo-upi.png" alt="Logo UPI" />
+        <div>
+          <h2>Smart Parking</h2>
+          <p>UPI Tasikmalaya</p>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <a class="active" href="/smart_parking_dashboard.html">
+          <span class="nav-icon">⌂</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/data-parkir.html">
+          <span class="nav-icon">▣</span>
+          <span>Data Parkir</span>
+        </a>
+
+        <a href="/riwayat.html">
+          <span class="nav-icon">◷</span>
+          <span>Riwayat</span>
+        </a>
+
+        <a href="/pengaturan-kamera.html">
+          <span class="nav-icon">◉</span>
+          <span>Pengaturan Kamera</span>
+        </a>
+
+        <a href="/pengaturan-slot.html">
+          <span class="nav-icon">▦</span>
+          <span>Pengaturan Slot</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+      <header class="topbar">
+        <div class="time">
+          <span id="clockDate"></span><br />
+          <b id="clock"></b>
+        </div>
+      </header>
+
+      <h1 class="page-title">Dashboard</h1>
+      <p class="subtitle">Monitoring kondisi parkir secara real-time.</p>
+
+      <!-- EMPAT KARTU RINGKASAN KONDISI SAAT INI -->
+      <div class="dashboard-summary">
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-icon blue">▦</div>
+            <span class="summary-badge blue" id="areaActiveBadge">— Area</span>
+          </div>
+          <div class="summary-label">Total Kapasitas Parkir</div>
+          <div class="summary-value">
+            <span id="capacityCount">-</span>
+            <span class="summary-unit">slot</span>
+          </div>
+          <div class="summary-footer-text">Kapasitas total area terdaftar</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-icon green">🚗</div>
+            <span class="summary-badge green" id="occupiedRateBadge"
+              >0% terisi</span
+            >
+          </div>
+          <div class="summary-label">Kendaraan Terisi Saat Ini</div>
+          <div class="summary-value">
+            <span id="occupiedCount" style="color: #059669">-</span>
+            <span class="summary-unit">kendaraan</span>
+          </div>
+          <div class="summary-mini-progress">
+            <div
+              class="mini-bar-fill green"
+              id="occupiedFillBar"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-icon orange">✓</div>
+            <span class="summary-badge orange" id="availableRateBadge"
+              >0% kosong</span
+            >
+          </div>
+          <div class="summary-label">Slot Tersedia Saat Ini</div>
+          <div class="summary-value">
+            <span id="availableCount" style="color: #0284c7">-</span>
+            <span class="summary-unit">slot</span>
+          </div>
+          <div class="summary-mini-progress">
+            <div
+              class="mini-bar-fill blue"
+              id="availableFillBar"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-icon purple">◷</div>
+            <span class="status-pulse-dot no-data" id="statusPulseDot"></span>
+          </div>
+          <div class="summary-label">Status Keseluruhan</div>
+          <div class="summary-status no-data" id="overallStatus">Memuat...</div>
+          <div class="summary-footer-text" id="statusDescription">
+            Kondisi real-time area
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALITIK KPI DAN MATRIKS -->
+      <section class="card analytics-section" id="dashboardAnalytics">
+        <div class="analytics-toolbar">
+          <div>
+            <h2 class="table-title">Analitik dan Performa Parkir</h2>
+            <p class="muted">
+              Ringkasan akumulasi, tren mingguan dan bulanan, serta matriks
+              okupansi.
+            </p>
+          </div>
+
+          <select
+            id="analyticsRange"
+            class="analytics-filter"
+            aria-label="Pilih periode analitik"
+          >
+            <option value="30">30 hari terakhir</option>
+            <option value="90">90 hari terakhir</option>
+            <option value="180" selected>6 bulan terakhir</option>
+            <option value="365">1 tahun terakhir</option>
+          </select>
+        </div>
+
+        <!-- KPI ANALITIK -->
+        <div class="analytics-kpis">
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">
+              Akumulasi Snapshot Periode Ini
+            </span>
+            <strong id="weeklyAccumulation">—</strong>
+            <small id="weeklyComparison">
+              Jumlah kendaraan terpantau pada periode terpilih
+            </small>
+          </article>
+
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">
+              Rata-rata Akumulasi Mingguan
+            </span>
+            <strong id="monthlyAccumulation">—</strong>
+            <small id="monthlyComparison">
+              Rata-rata kendaraan per minggu dalam periode
+            </small>
+          </article>
+
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">
+              Rata-rata Okupansi Periode Ini
+            </span>
+            <strong id="monthlyOccupancy">—</strong>
+            <small id="monthlyOccupancySub">
+              Rata-rata persentase keterisian area
+            </small>
+          </article>
+
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">Jam Paling Ramai</span>
+            <strong id="peakHour">—</strong>
+            <small id="peakHourDetail">
+              Berdasarkan rata-rata kendaraan per jam
+            </small>
+          </article>
+        </div>
+
+        <!-- GRAFIK GARIS TREN KENDARAAN -->
+        <div class="analytics-grid">
+          <div class="analytics-panel analytics-panel-wide">
+            <h3>Tren Kendaraan Terparkir</h3>
+            <p class="analytics-panel-subtitle" id="vehicleTrendSubtitle">
+              Rata-rata kendaraan terparkir per hari (7 hari terakhir yang
+              memiliki data)
+            </p>
+            <div id="vehicleTrendLine" class="analytics-line-chart">
+              <div class="analytics-empty">Memuat tren kendaraan...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRAFIK MINGGUAN, BULANAN, DAN MATRIKS -->
+        <div class="analytics-grid">
+          <div class="analytics-panel">
+            <h3>Tren Parkir Mingguan</h3>
+            <p class="analytics-panel-subtitle" id="weeklyTrendSubtitle">
+              Perbandingan akumulasi kendaraan per minggu pada periode terpilih
+            </p>
+            <div class="analytics-chart" id="weeklyTrend">
+              <div class="analytics-empty">Memuat tren mingguan...</div>
+            </div>
+          </div>
+
+          <div class="analytics-panel">
+            <h3>Tren Parkir Bulanan</h3>
+            <p class="analytics-panel-subtitle" id="monthlyTrendSubtitle">
+              Perbandingan akumulasi kendaraan per bulan pada periode terpilih
+            </p>
+            <div class="analytics-chart" id="monthlyTrend">
+              <div class="analytics-empty">Memuat tren bulanan...</div>
+            </div>
+          </div>
+
+          <div class="analytics-panel">
+            <h3>Matriks Performa Area</h3>
+            <p class="analytics-panel-subtitle">
+              Akumulasi snapshot dan rata-rata okupansi tiap area pada periode
+              terpilih
+            </p>
+            <div id="areaMatrix">
+              <div class="analytics-empty">Memuat matriks area...</div>
+            </div>
+          </div>
+
+          <div class="analytics-panel">
+            <h3>Matriks Hari dan Jam</h3>
+            <p class="analytics-panel-subtitle">
+              Rata-rata okupansi menurut hari dan jam (07.00–17.00) berdasarkan
+              riwayat yang tersedia
+            </p>
+            <div class="analytics-matrix-wrap" id="timeMatrix">
+              <div class="analytics-empty">Memuat matriks waktu...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INSIGHT -->
+        <div class="analytics-insight" id="parkingInsights">
+          <b>Insight sistem</b>
+          <p>Insight akan ditampilkan setelah riwayat tersedia.</p>
+        </div>
+      </section>
+
+      <!-- KONDISI AREA PARKIR -->
+      <section class="card parking-dashboard-card">
+        <div class="parking-dashboard-heading">
+          <div>
+            <h2 class="table-title">Kondisi Area Parkir</h2>
+            <p class="muted">
+              Arahkan kursor ke kartu area untuk melihat rinciannya.
+            </p>
+          </div>
+
+          <a href="/data-parkir.html" class="btn btn-outline">
+            Lihat Data Parkir
+          </a>
+        </div>
+
+        <div id="donutCharts" class="parking-area-grid">
+          <p class="muted">Memuat kondisi area parkir...</p>
+        </div>
+
+        <div class="parking-legend">
+          <span>
+            <i style="background: #10b981"></i>
+            Tersedia (&lt;80%)
+          </span>
+
+          <span>
+            <i style="background: #f59e0b"></i>
+            Hampir Penuh (80–94%)
+          </span>
+
+          <span>
+            <i style="background: #ef4444"></i>
+            Penuh (≥95%)
+          </span>
+        </div>
+      </section>
+
+      <!-- DENAH DAN DIAGRAM BATANG -->
+      <section class="dashboard-lower">
+        <div class="card">
+          <div class="table-head">
+            <div>
+              <h2 class="table-title">Denah Area Parkir</h2>
+              <p class="muted">Denah dan status kamera A–G.</p>
+            </div>
+
+            <a class="btn btn-outline" href="/pengaturan-kamera.html">
+              Atur Kamera
+            </a>
+          </div>
+
+          <div id="dashboardMap" class="area-map area-map-small">
+            <p class="muted">Memuat denah parkir...</p>
+          </div>
+
+          <div class="map-legend">
+            <span class="map-legend-item"><i class="area-color area-a"></i>Area A</span>
+            <span class="map-legend-item"><i class="area-color area-b"></i>Area B</span>
+            <span class="map-legend-item"><i class="area-color area-c"></i>Area C</span>
+            <span class="map-legend-item"><i class="area-color area-d"></i>Area D</span>
+            <span class="map-legend-item"><i class="area-color area-e"></i>Area E</span>
+            <span class="map-legend-item"><i class="area-color area-f"></i>Area F</span>
+            <span class="map-legend-item"><i class="area-color area-g"></i>Area G</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="table-title">Diagram Batang per Area</h2>
+          <p class="muted">Jumlah kendaraan terisi pada setiap area.</p>
+
+          <div id="capacityChart" class="bar-chart">
+            <p class="muted">Memuat diagram batang...</p>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-filled">■ Jumlah kendaraan terisi</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIWAYAT PARKIR -->
+      <section class="card" style="margin-top: 16px">
+        <div class="table-head">
+          <div>
+            <h2 class="table-title">Tabel Riwayat Kondisi Parkir</h2>
+            <p class="muted">
+              10 catatan terbaru pukul 07.00–17.00 WIB.
+            </p>
+          </div>
+
+          <a href="/riwayat.html" class="btn btn-outline">
+            Lihat Riwayat Lengkap
+          </a>
+        </div>
+
+        <div class="table-wrap" style="max-height: 290px; overflow-y: auto">
+          <table>
+            <thead
+              style="position: sticky; top: 0; background: #fff; z-index: 2"
+            >
+              <tr>
+                <th>No.</th>
+                <th>Tanggal</th>
+                <th>Waktu</th>
+                <th>Area</th>
+                <th>Kapasitas</th>
+                <th>Terisi</th>
+                <th>Tersedia</th>
+                <th>Status</th>
+                <th>Sumber</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="9">Memuat riwayat parkir...</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="empty" id="empty">Tidak ada data riwayat parkir.</div>
+        </div>
+      </section>
+
+      <!-- INFORMASI AREA DAN KAPASITAS -->
+      <section class="card" style="margin-top: 16px">
+        <div class="table-head">
+          <div>
+            <h2 class="table-title">Kelola Area dan Kapasitas</h2>
+            <p class="muted">
+              Informasi area, kapasitas, keterisian, dan status area parkir.
+            </p>
+          </div>
+
+          <a href="/pengaturan-slot.html" class="btn btn-outline">
+            Kelola Area
+          </a>
+        </div>
+
+        <div class="table-wrap" style="max-height: 290px; overflow-y: auto">
+          <table>
+            <thead
+              style="position: sticky; top: 0; background: #fff; z-index: 2"
+            >
+              <tr>
+                <th>Area</th>
+                <th>ID</th>
+                <th>Kapasitas</th>
+                <th>Terisi</th>
+                <th>Tersedia</th>
+                <th>Keterisian</th>
+                <th>Status Area</th>
+              </tr>
+            </thead>
+
+            <tbody id="dashboardSlotRows">
+              <tr>
+                <td colspan="7">Memuat data area...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="footer-note">Smart Parking · UPI Kampus Tasikmalaya</p>
+    </main>
+
+    <!-- TOMBOL KELUAR -->
+    <button
+      class="btn"
+      style="position: fixed; right: 14px; bottom: 14px; z-index: 8"
+      onclick="logoutAdmin()"
+    >
+      Keluar
+    </button>
+
+    <script src="/auth.js"></script>
+    <script src="/app.js"></script>
+
+    <!-- FUNGSI BANTU BERSAMA -->
+    <script>
+      window.dashEsc = function (value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      };
+    </script>
+
+    <!-- FUNGSI DIAGRAM DONAT & RINGKASAN DASHBOARD -->
+    <script>
+      window.renderDonuts = function (areas, containerId = "donutCharts") {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const esc = window.dashEsc;
+
+        const statusColors = {
+          available: "#10b981",
+          nearFull: "#f59e0b",
+          full: "#ef4444",
+          noData: "#64748b",
+        };
+
+        const areaColors = {
+          A: "#20c4d0",
+          B: "#ff8a32",
+          C: "#4798f5",
+          D: "#50b85a",
+          E: "#a875e8",
+          F: "#ffd43b",
+          G: "#ff7188",
+        };
+
+        if (!Array.isArray(areas) || !areas.length) {
+          container.innerHTML = '<p class="muted">Belum ada area parkir.</p>';
+          return;
+        }
+
+        const isValid = (area) =>
+          area.enabled !== false &&
+          area.capacity != null &&
+          area.occupied != null &&
+          Number.isFinite(Number(area.capacity)) &&
+          Number.isFinite(Number(area.occupied)) &&
+          Number(area.capacity) > 0 &&
+          Number(area.occupied) >= 0;
+
+        // [TAMBAHAN] Hanya area yang sedang dipantau (kamera ON, data baru) yang dijumlahkan
+        const isLive = (area) => (area.monitoring || "live") === "live";
+        const validAreas = areas.filter((area) => isValid(area) && isLive(area));
+
+        const totalCapacity = validAreas.reduce(
+          (sum, area) => sum + Number(area.capacity),
+          0
+        );
+
+        const totalOccupied = validAreas.reduce(
+          (sum, area) => sum + Number(area.occupied),
+          0
+        );
+
+        const totalAvailable = validAreas.reduce(
+          (sum, area) =>
+            sum + Math.max(0, Number(area.capacity) - Number(area.occupied)),
+          0
+        );
+
+        const occPct =
+          totalCapacity > 0
+            ? Math.min(100, Math.round((totalOccupied / totalCapacity) * 100))
+            : 0;
+        const availPct = totalCapacity > 0 ? Math.max(0, 100 - occPct) : 0;
+
+        const setText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        const setWidth = (id, pct) => {
+          const el = document.getElementById(id);
+          if (el) el.style.width = `${pct}%`;
+        };
+
+        /* Kartu ringkasan */
+        setText("capacityCount", totalCapacity);
+        setText("occupiedCount", totalOccupied);
+        setText("availableCount", totalAvailable);
+        setText("occupiedRateBadge", `${occPct}% terisi`);
+        setText("availableRateBadge", `${availPct}% kosong`);
+        setText("areaActiveBadge", `${validAreas.length} Area Dipantau`);
+        setWidth("occupiedFillBar", occPct);
+        setWidth("availableFillBar", availPct);
+        setText(
+          "statusDescription",
+          totalCapacity > 0
+            ? `${totalOccupied} dari ${totalCapacity} slot terisi (${occPct}%)`
+            : "Belum ada area yang sedang dipantau kamera"
+        );
+
+        /* Status keseluruhan + warna titik denyut */
+        const overallEl = document.getElementById("overallStatus");
+        const dotEl = document.getElementById("statusPulseDot");
+
+        let label = "Tersedia";
+        let cls = "available";
+
+        if (totalCapacity === 0) {
+          label = "Belum Ada Data";
+          cls = "no-data";
+        } else if (totalOccupied / totalCapacity >= 0.95) {
+          label = "Penuh";
+          cls = "full";
+        } else if (totalOccupied / totalCapacity >= 0.8) {
+          label = "Hampir Penuh";
+          cls = "warning";
+        }
+
+        if (overallEl) {
+          overallEl.textContent = label;
+          overallEl.className = "summary-status " + cls;
+        }
+
+        if (dotEl) {
+          dotEl.className =
+            "status-pulse-dot" + (cls === "available" ? "" : " " + cls);
+        }
+
+        /* Kartu donat Area A–G */
+        container.innerHTML = areas
+          .map((area) => {
+            const hasData = isValid(area);
+            const live = isLive(area);
+            const valid = hasData && live;
+            const notLive = hasData && !live;
+
+            const capacity = valid ? Number(area.capacity) : 0;
+            const occupied = valid ? Number(area.occupied) : 0;
+            const available = valid ? Math.max(0, capacity - occupied) : 0;
+
+            const pct = valid
+              ? Math.min(100, Math.round((occupied / capacity) * 100))
+              : 0;
+
+            let status = {
+              label: "Belum ada data",
+              cls: "no-data",
+              color: statusColors.noData,
+            };
+
+            if (area.enabled === false) {
+              status = {
+                label: "Nonaktif",
+                cls: "no-data",
+                color: statusColors.noData,
+              };
+            } else if (notLive) {
+              status = {
+                label: area.monitoring === "tertunda" ? "Data tertunda" : "Tidak dipantau",
+                cls: "no-data",
+                color: statusColors.noData,
+              };
+            } else if (valid && pct >= 95) {
+              status = { label: "Penuh", cls: "full", color: statusColors.full };
+            } else if (valid && pct >= 80) {
+              status = {
+                label: "Hampir Penuh",
+                cls: "near-full",
+                color: statusColors.nearFull,
+              };
+            } else if (valid) {
+              status = {
+                label: "Tersedia",
+                cls: "available",
+                color: statusColors.available,
+              };
+            }
+
+            const id = String(area.id ?? "").toUpperCase();
+            const label = area.name || `Area ${id}`;
+            const areaColor = areaColors[id] || area.color || "#64748b";
+
+            const rawTime =
+              area.updatedAt || area.lastUpdated || area.updated_at;
+
+            let updated = "Belum tersedia";
+
+            if (rawTime) {
+              const date = new Date(rawTime);
+
+              updated = Number.isNaN(date.getTime())
+                ? esc(rawTime)
+                : date.toLocaleTimeString("id-ID", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: false,
+                  }) + " WIB";
+            }
+
+            const aria = valid
+              ? `${pct}% terisi, ${occupied} kendaraan dari ${capacity} slot`
+              : "Belum ada data";
+
+            return `
+          <article class="parking-area-card" tabindex="0" aria-label="${esc(label)}: ${aria}">
+            <div class="parking-area-heading" style="--area-tint:${areaColor}22">
+              <h3>${esc(label)}</h3>
+              <span class="parking-status ${status.cls}">${status.label}</span>
+            </div>
+
+            <div class="parking-area-summary">
+              <div
+                class="parking-donut"
+                style="--parking-percent:${pct}%; --parking-color:${status.color};"
+                role="img"
+                aria-label="${esc(label)}: ${valid ? pct + "% terisi" : "Belum ada data"}"
+              >
+                <div class="parking-donut-center">
+                  <strong>${valid ? pct + "%" : "—"}</strong>
+                  <small>Terisi</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="parking-area-hint">ⓘ Lihat rincian</div>
+
+            <!-- DETAIL HOVER POPOVER -->
+            <div class="parking-area-popover" role="tooltip">
+              <div class="popover-header">
+                <span>Rincian ${esc(label)}</span>
+                <span class="parking-status ${status.cls}" style="font-size:8px; padding:2px 6px;">${status.label}</span>
+              </div>
+              ${
+                notLive
+                  ? `<div class="popover-row" style="color:#fbbf24; font-size:10px;">
+                       <span style="color:#fbbf24;">${
+                         area.monitoring === "tertunda"
+                           ? "Kamera ON, data tidak masuk"
+                           : "Kamera OFF — data terakhir:"
+                       }</span>
+                     </div>
+                     <div class="popover-row">
+                       <span>Terakhir terisi:</span>
+                       <strong>${Number(area.occupied)} / ${Number(area.capacity)}</strong>
+                     </div>`
+                  : ""
+              }
+              <div class="popover-row">
+                <span>Kapasitas:</span>
+                <strong>${hasData ? Number(area.capacity) + " slot" : "—"}</strong>
+              </div>
+              <div class="popover-row">
+                <span>Terisi:</span>
+                <strong style="color:#34d399;">${valid ? occupied + " kendaraan" : "—"}</strong>
+              </div>
+              <div class="popover-row">
+                <span>Tersedia:</span>
+                <strong style="color:#60a5fa;">${valid ? available + " slot" : "—"}</strong>
+              </div>
+              <div class="popover-row" style="margin-top:4px; padding-top:4px; border-top:1px dashed #334155; font-size:9.5px;">
+                <span>Update:</span>
+                <strong>${updated}</strong>
+              </div>
+            </div>
+          </article>
+        `;
+          })
+          .join("");
+      };
+
+      /* DIAGRAM BATANG DASHBOARD */
+      window.renderBars = function (areas) {
+        const container = document.getElementById("capacityChart");
+        if (!container) return;
+
+        const esc = window.dashEsc;
+
+        const colors = {
+          A: "#20c4d0",
+          B: "#ff8a32",
+          C: "#4798f5",
+          D: "#50b85a",
+          E: "#a875e8",
+          F: "#ffd43b",
+          G: "#ff7188",
+        };
+
+        if (!Array.isArray(areas) || areas.length === 0) {
+          container.innerHTML =
+            '<div class="analytics-empty">Belum ada data parkir.</div>';
+          return;
+        }
+
+        const getAreaKey = (area) => {
+          const text = String(area.id ?? area.name ?? "").toUpperCase();
+          const match = text.match(/(?:AREA\s*)?([A-G])(?:\b|$)/);
+          return match ? match[1] : "";
+        };
+
+        const values = areas
+          .filter((area) => area.enabled !== false)
+          .map((area) => {
+            const validValue =
+              area.occupied !== null &&
+              area.occupied !== undefined &&
+              Number.isFinite(Number(area.occupied)) &&
+              Number(area.occupied) >= 0;
+
+            const live = (area.monitoring || "live") === "live";
+
+            return {
+              area,
+              live,
+              value: validValue && live ? Number(area.occupied) : 0,
+              label: area.name || `Area ${area.id}`,
+              key: getAreaKey(area),
+              color: colors[getAreaKey(area)] || area.color || "#64748b",
+            };
+          })
+          .sort((a, b) => String(a.area.id).localeCompare(String(b.area.id)));
+
+        // Skala menyesuaikan kapasitas terbesar (minimal 30)
+        const maxCapacity = Math.max(
+          ...areas.map((a) => Number(a.capacity) || 0),
+          ...areas.map((a) => Number(a.occupied) || 0),
+          30
+        );
+        const chartMax = Math.ceil(maxCapacity / 10) * 10;
+        const tickStep = chartMax / 5;
+
+        container.innerHTML = `
+          <div class="vertical-chart-scroll">
+            <div class="vertical-chart">
+              <div class="chart-y-axis">
+                ${Array.from({ length: 6 }, (_, i) => {
+                  const value = chartMax - tickStep * i;
+                  return `<div class="chart-y-label">${
+                    Number.isInteger(value) ? value : value.toFixed(1)
+                  }</div>`;
+                }).join("")}
+              </div>
+
+              <div class="chart-plot">
+                <div class="chart-grid-lines">
+                  ${Array.from(
+                    { length: 6 },
+                    () => '<div class="chart-grid-line"></div>'
+                  ).join("")}
+                </div>
+
+                <div class="chart-bars">
+                  ${values
+                    .map((item) => {
+                      const height = Math.min(
+                        (item.value / chartMax) * 100,
+                        100
+                      );
+                      const cap = Number(item.area?.capacity) || 0;
+                      const occPct =
+                        cap > 0 ? Math.round((item.value / cap) * 100) : 0;
+
+                      return `
+                        <div class="chart-bar-item">
+                          <div class="chart-bar-area">
+                            <span
+                              class="chart-bar-value"
+                              style="bottom:${height}%; font-weight:700;"
+                            >${
+                              item.live
+                                ? `${item.value} <small style="font-size:9px; font-weight:500; color:#64748b;">terisi</small>`
+                                : '<small style="font-size:9px; font-weight:500; color:#94a3b8;">—</small>'
+                            }</span>
+
+                            <div
+                              class="chart-bar"
+                              style="height:${height}%; background-color:${item.color};"
+                              title="${esc(item.label)}: ${
+                                item.live
+                                  ? `${item.value} kendaraan terisi dari ${cap} slot (${occPct}% terisi)`
+                                  : "Tidak dipantau"
+                              }"
+                            ></div>
+                          </div>
+
+                          <div class="chart-x-label">${esc(item.label)}</div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+    </script>
+
+    <!-- ANALITIK & PERFORMA PARKIR DARI RIWAYAT API (TANPA DATA DUMMY) -->
+    <script>
+      (function () {
+        const esc = window.dashEsc;
+        const rangeSelect = document.getElementById("analyticsRange");
+        const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+        const monthNames = [
+          "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+          "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+        ];
+
+        function parseRecordDate(record) {
+          const raw =
+            record.timestamp ||
+            record.createdAt ||
+            record.created_at ||
+            record.date;
+          if (!raw) return null;
+          if (raw instanceof Date && !Number.isNaN(raw.getTime())) return raw;
+
+          const str = String(raw).trim();
+          const timeStr = String(record.time || "00:00").trim();
+          const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+          if (dmy) {
+            const d = new Date(
+              `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}T${
+                timeStr.slice(0, 5) || "00:00"
+              }:00`
+            );
+            return Number.isNaN(d.getTime()) ? null : d;
+          }
+
+          const isoCandidate =
+            str.length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(str)
+              ? `${str}T${timeStr.slice(0, 5) || "00:00"}:00`
+              : str;
+          const parsed = new Date(isoCandidate);
+          return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        // Kunci tanggal menurut waktu lokal (WIB), bukan UTC
+        function localDayKey(date) {
+          return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+            2,
+            "0"
+          )}-${String(date.getDate()).padStart(2, "0")}`;
+        }
+
+        function getWeekKey(date) {
+          const d = new Date(
+            Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+          );
+          const dayNum = d.getUTCDay() || 7;
+          d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+          const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+          const weekNo = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+          return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+        }
+
+        function setText(id, text) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+
+        function renderEmptyAnalytics(msg) {
+          [
+            "weeklyAccumulation",
+            "monthlyAccumulation",
+            "monthlyOccupancy",
+            "peakHour",
+          ].forEach((id) => setText(id, "—"));
+
+          [
+            "vehicleTrendLine",
+            "weeklyTrend",
+            "monthlyTrend",
+            "areaMatrix",
+            "timeMatrix",
+          ].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<div class="analytics-empty">${msg}</div>`;
+          });
+
+          const insightEl = document.getElementById("parkingInsights");
+          if (insightEl) {
+            insightEl.innerHTML = `<b>Insight sistem</b><p>${msg}</p>`;
+          }
+        }
+
+        function renderLineChart(container, points) {
+          if (!container) return;
+          if (!points.length) {
+            container.innerHTML =
+              '<div class="analytics-empty">Belum ada data harian pada periode ini.</div>';
+            return;
+          }
+
+          const width = 760;
+          const height = 190;
+          const padL = 38;
+          const padR = 24;
+          const padT = 24;
+          const padB = 34;
+          const plotW = width - padL - padR;
+          const plotH = height - padT - padB;
+          const maxVal = Math.max(...points.map((p) => p.value), 10);
+
+          const coords = points.map((p, idx) => {
+            const x =
+              points.length === 1
+                ? padL + plotW / 2
+                : padL + (idx / (points.length - 1)) * plotW;
+            const y = padT + plotH - (p.value / maxVal) * plotH;
+            return { ...p, x, y };
+          });
+
+          const polyPoints = coords.map((c) => `${c.x},${c.y}`).join(" ");
+          const areaPoints = `${coords[0].x},${padT + plotH} ${polyPoints} ${
+            coords[coords.length - 1].x
+          },${padT + plotH}`;
+
+          container.innerHTML = `
+            <svg class="analytics-line-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1" />
+              <polygon points="${areaPoints}" fill="url(#trendAreaGrad)" />
+              <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${polyPoints}" />
+              ${coords
+                .map(
+                  (c) => `
+                <circle cx="${c.x}" cy="${c.y}" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.5" />
+                <text x="${c.x}" y="${c.y - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${c.value}</text>
+                <text x="${c.x}" y="${height - 10}" text-anchor="middle" font-size="10" fill="#64748b">${c.label}</text>
+              `
+                )
+                .join("")}
+            </svg>
+          `;
+        }
+
+        function renderBarTrend(container, items, color) {
+          if (!container) return;
+          if (!items.length) {
+            container.innerHTML =
+              '<div class="analytics-empty">Belum ada data pada periode ini.</div>';
+            return;
+          }
+          const maxVal = Math.max(...items.map((i) => i.value), 1);
+          container.innerHTML = items
+            .map((item) => {
+              const pct = Math.max(4, Math.round((item.value / maxVal) * 100));
+              return `
+                <div class="analytics-bar-item" title="${item.label}: ${item.value} kendaraan">
+                  <span class="analytics-bar-value">${item.value.toLocaleString("id-ID")}</span>
+                  <div class="analytics-bar" style="height:${pct}%; background:${color};"></div>
+                  <span class="analytics-bar-label">${item.label}</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        async function loadAnalytics() {
+          if (typeof API === "undefined" || typeof API.history !== "function") {
+            return;
+          }
+
+          try {
+            const days = Number(rangeSelect?.value || 180);
+            const rawHistory = await API.history({});
+            const allRows = Array.isArray(rawHistory)
+              ? rawHistory
+              : Array.isArray(rawHistory?.data)
+              ? rawHistory.data
+              : [];
+
+            const cutoff = Date.now() - days * 86400000;
+            const rows = allRows
+              .map((r) => {
+                const dt = parseRecordDate(r);
+                const cap = Number(r.capacity) || 0;
+                const occ = Number(r.occupied) || 0;
+                const rate = cap > 0 ? Math.min(100, (occ / cap) * 100) : 0;
+                return { ...r, _dt: dt, _cap: cap, _occ: occ, _rate: rate };
+              })
+              .filter((r) => r._dt && r._dt.getTime() >= cutoff);
+
+            if (!rows.length) {
+              renderEmptyAnalytics(
+                "Belum ada data riwayat pada periode yang dipilih."
+              );
+              return;
+            }
+
+            /* 1. KPI UTAMA */
+            const totalOcc = rows.reduce((s, r) => s + r._occ, 0);
+            const avgRate = Math.round(
+              rows.reduce((s, r) => s + r._rate, 0) / rows.length
+            );
+
+            const weekMap = new Map();
+            rows.forEach((r) => {
+              const wk = getWeekKey(r._dt);
+              weekMap.set(wk, (weekMap.get(wk) || 0) + r._occ);
+            });
+            const weeklyList = Array.from(weekMap.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([wk, val]) => ({ key: wk, label: wk.split("-")[1], value: val }));
+            const avgWeekly = weeklyList.length
+              ? Math.round(totalOcc / weeklyList.length)
+              : 0;
+
+            const hourMap = new Map();
+            rows.forEach((r) => {
+              const h = r._dt.getHours();
+              const cur = hourMap.get(h) || { sum: 0, count: 0 };
+              cur.sum += r._occ;
+              cur.count += 1;
+              hourMap.set(h, cur);
+            });
+
+            let peakH = null;
+            let peakAvg = -1;
+            hourMap.forEach((val, h) => {
+              const avg = val.sum / val.count;
+              if (avg > peakAvg) {
+                peakAvg = avg;
+                peakH = h;
+              }
+            });
+
+            setText("weeklyAccumulation", totalOcc.toLocaleString("id-ID"));
+            setText("monthlyAccumulation", avgWeekly.toLocaleString("id-ID"));
+            setText("monthlyOccupancy", `${avgRate}%`);
+            setText(
+              "peakHour",
+              peakH !== null ? `${String(peakH).padStart(2, "0")}:00 WIB` : "—"
+            );
+            setText(
+              "peakHourDetail",
+              peakH !== null
+                ? `Rata-rata ${Math.round(peakAvg)} kendaraan per snapshot`
+                : "Berdasarkan rata-rata kendaraan per jam"
+            );
+
+            /* 2. TREN HARIAN (7 HARI TERAKHIR YANG MEMILIKI DATA) */
+            const dayMap = new Map();
+            rows.forEach((r) => {
+              const key = localDayKey(r._dt);
+              const cur = dayMap.get(key) || {
+                sum: 0,
+                count: 0,
+                dayIdx: r._dt.getDay(),
+              };
+              cur.sum += r._occ;
+              cur.count += 1;
+              dayMap.set(key, cur);
+            });
+            const dailyPoints = Array.from(dayMap.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .slice(-7)
+              .map(([key, info]) => ({
+                label: `${dayNames[info.dayIdx]} (${key.slice(8, 10)}/${key.slice(5, 7)})`,
+                value: Math.round(info.sum / info.count),
+              }));
+            renderLineChart(document.getElementById("vehicleTrendLine"), dailyPoints);
+
+            /* 3. TREN MINGGUAN & BULANAN */
+            renderBarTrend(
+              document.getElementById("weeklyTrend"),
+              weeklyList.slice(-8),
+              "#4798f5"
+            );
+
+            const monthMap = new Map();
+            rows.forEach((r) => {
+              const mk = `${r._dt.getFullYear()}-${String(r._dt.getMonth() + 1).padStart(2, "0")}`;
+              monthMap.set(mk, (monthMap.get(mk) || 0) + r._occ);
+            });
+            const monthlyList = Array.from(monthMap.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .slice(-12)
+              .map(([mk, val]) => {
+                const mIdx = Number(mk.split("-")[1]) - 1;
+                return { label: monthNames[mIdx] || mk, value: val };
+              });
+            renderBarTrend(document.getElementById("monthlyTrend"), monthlyList, "#10b981");
+
+            /* 4. MATRIKS PERFORMA AREA */
+            const areaMap = new Map();
+            rows.forEach((r) => {
+              const name = String(r.area || "Lainnya").trim();
+              const cur = areaMap.get(name) || { totalOcc: 0, rateSum: 0, count: 0 };
+              cur.totalOcc += r._occ;
+              cur.rateSum += r._rate;
+              cur.count += 1;
+              areaMap.set(name, cur);
+            });
+            const areaStats = Array.from(areaMap.entries())
+              .map(([name, info]) => ({
+                name,
+                totalOcc: info.totalOcc,
+                avgRate: Math.round(info.rateSum / info.count),
+              }))
+              .sort((a, b) => a.name.localeCompare(b.name));
+
+            const areaMatrixEl = document.getElementById("areaMatrix");
+            if (areaMatrixEl) {
+              areaMatrixEl.innerHTML = `
+                <table class="analytics-area-table">
+                  <thead>
+                    <tr>
+                      <th>Area</th>
+                      <th>Akumulasi</th>
+                      <th>Rata-rata Okupansi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${areaStats
+                      .map(
+                        (a) => `
+                      <tr>
+                        <td><b>${esc(a.name)}</b></td>
+                        <td>${a.totalOcc.toLocaleString("id-ID")}</td>
+                        <td>
+                          <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="analytics-progress">
+                              <span style="width:${a.avgRate}%;"></span>
+                            </div>
+                            <span>${a.avgRate}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    `
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              `;
+            }
+
+            /* 5. MATRIKS HARI DAN JAM (07.00 - 17.00) */
+            const hours = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+            const orderedDays = [1, 2, 3, 4, 5, 6, 0];
+            const gridData = new Map();
+            rows.forEach((r) => {
+              const key = `${r._dt.getDay()}-${r._dt.getHours()}`;
+              const cur = gridData.get(key) || { sum: 0, count: 0 };
+              cur.sum += r._rate;
+              cur.count += 1;
+              gridData.set(key, cur);
+            });
+
+            const timeMatrixEl = document.getElementById("timeMatrix");
+            if (timeMatrixEl) {
+              let html = `<div class="analytics-matrix">`;
+              html += `<div class="matrix-head">Hari</div>`;
+              hours.forEach((h) => {
+                html += `<div class="matrix-head">${String(h).padStart(2, "0")}:00</div>`;
+              });
+
+              orderedDays.forEach((dIdx) => {
+                html += `<div class="matrix-row-label">${dayNames[dIdx]}</div>`;
+                hours.forEach((h) => {
+                  const cell = gridData.get(`${dIdx}-${h}`);
+                  if (!cell) {
+                    html += `<div class="matrix-cell">—</div>`;
+                  } else {
+                    const pct = Math.round(cell.sum / cell.count);
+                    const cls =
+                      pct >= 90
+                        ? "matrix-max"
+                        : pct >= 75
+                        ? "matrix-high"
+                        : pct >= 50
+                        ? "matrix-mid"
+                        : "matrix-low";
+                    html += `<div class="matrix-cell ${cls}" title="${dayNames[dIdx]} ${h}:00 (${pct}%)">${pct}%</div>`;
+                  }
+                });
+              });
+              html += `</div>`;
+              timeMatrixEl.innerHTML = html;
+            }
+
+            /* 6. INSIGHT OTOMATIS */
+            const busiestArea = [...areaStats].sort((a, b) => b.avgRate - a.avgRate)[0];
+            const insightEl = document.getElementById("parkingInsights");
+            if (insightEl) {
+              insightEl.innerHTML = `
+                <b>Insight sistem</b>
+                <p>
+                  Dari <b>${rows.length.toLocaleString("id-ID")}</b> catatan deteksi dalam ${days} hari terakhir,
+                  rata-rata okupansi parkir berada di angka <b>${avgRate}%</b>${
+                    busiestArea
+                      ? ` dengan tingkat kepadatan tertinggi pada <b>${esc(busiestArea.name)}</b> (${busiestArea.avgRate}%)`
+                      : ""
+                  }${
+                    peakH !== null
+                      ? ` dan jam tersibuk sekitar pukul <b>${String(peakH).padStart(2, "0")}:00 WIB</b>.`
+                      : "."
+                  }
+                </p>
+              `;
+            }
+          } catch (err) {
+            console.error("Gagal memuat analitik:", err);
+            renderEmptyAnalytics("Gagal memuat data analitik dari server.");
+          }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+          loadAnalytics();
+          if (rangeSelect) {
+            rangeSelect.addEventListener("change", loadAnalytics);
+          }
+          setInterval(loadAnalytics, 60000);
+        });
+      })();
+    </script>
+
+    <!-- RIWAYAT TERBARU DI DASHBOARD (PUKUL 07.00–17.00) -->
+    <script>
+      async function loadDashboardHistory() {
+        const body = document.getElementById("historyBody");
+        const empty = document.getElementById("empty");
+        const esc = window.dashEsc;
+
+        if (!body) return;
+
+        try {
+          const records = await API.history({});
+
+          const rows = Array.isArray(records)
+            ? records
+            : Array.isArray(records?.data)
+            ? records.data
+            : [];
+
+          // Hanya catatan pukul 07.00–17.00
+          const filteredRows = rows.filter((r) => {
+            const hour = Number(String(r.time ?? "").match(/^(\d{1,2})/)?.[1]);
+            return Number.isFinite(hour) && hour >= 7 && hour <= 17;
+          });
+
+          if (empty) empty.style.display = "none";
+
+          if (!filteredRows.length) {
+            body.innerHTML = `
+              <tr>
+                <td colspan="9">Tidak ada riwayat parkir pukul 07.00–17.00.</td>
+              </tr>
+            `;
+            return;
+          }
+
+          body.innerHTML = filteredRows
+            .slice(0, 10)
+            .map(
+              (r, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${typeof fmtDate === "function" ? fmtDate(r.date) : r.date || "-"}</td>
+                <td>${esc(r.time ?? "-")}</td>
+                <td>${esc(r.area ?? "-")}</td>
+                <td>${r.capacity ?? "-"}</td>
+                <td>${r.occupied ?? "-"}</td>
+                <td>${r.available ?? "-"}</td>
+                <td>
+                  <span class="status ${typeof statusClass === "function" ? statusClass(r.status) : ""}">
+                    ${esc(r.status ?? "-")}
+                  </span>
+                </td>
+                <td>${esc(r.source ?? r.sumber ?? "-")}</td>
+              </tr>
+            `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Riwayat Dashboard gagal dimuat:", error);
+
+          body.innerHTML = `
+            <tr>
+              <td colspan="9">Riwayat parkir gagal dimuat.</td>
+            </tr>
+          `;
+
+          if (empty) empty.style.display = "none";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadDashboardHistory();
+        setInterval(loadDashboardHistory, 60000);
+      });
+    </script>
+
+    <!-- DATA AREA DAN KAPASITAS DASHBOARD -->
+    <script>
+      async function loadDashboardSlots() {
+        const tbody = document.getElementById("dashboardSlotRows");
+        const esc = window.dashEsc;
+
+        if (!tbody) return;
+
+        try {
+          const areas = await API.areas();
+
+          const rows = Array.isArray(areas)
+            ? areas
+            : Array.isArray(areas?.data)
+            ? areas.data
+            : [];
+
+          if (rows.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7">Belum ada data area parkir.</td>
+              </tr>
+            `;
+            return;
+          }
+
+          tbody.innerHTML = rows
+            .map((area) => {
+              const active = area.enabled !== false;
+              const statusText = active ? "Aktif" : "Nonaktif";
+              const statusClassName = active ? "badge-success" : "badge-danger";
+
+              const hasData =
+                area.capacity != null &&
+                area.occupied != null &&
+                Number(area.capacity) > 0;
+
+              const cap = Number(area.capacity) || 0;
+              const occ = Number(area.occupied) || 0;
+              const avail = Math.max(0, cap - occ);
+              const pct =
+                cap > 0 ? Math.min(100, Math.round((occ / cap) * 100)) : 0;
+              const barColor =
+                pct >= 95 ? "#ef4444" : pct >= 80 ? "#eab308" : "#10b981";
+
+              return `
+              <tr>
+                <td><b>${esc(area.name || `Area ${area.id}`)}</b></td>
+                <td><span class="area-id-pill">${esc(area.id ?? "-")}</span></td>
+                <td>${area.capacity != null ? cap + " slot" : "—"}</td>
+                <td><strong style="color:#059669; font-weight:700;">${hasData ? occ : "—"}</strong></td>
+                <td><strong style="color:#0284c7; font-weight:700;">${hasData ? avail : "—"}</strong></td>
+                <td>
+                  ${
+                    hasData
+                      ? `<div style="display:flex; align-items:center; gap:8px;">
+                          <div class="analytics-progress" style="width:75px; height:7px;">
+                            <span style="width:${pct}%; background:${barColor};"></span>
+                          </div>
+                          <span style="font-weight:700; font-size:11px; color:${barColor};">${pct}%</span>
+                        </div>`
+                      : '<span class="muted">Belum ada data</span>'
+                  }
+                </td>
+                <td>
+                  <span class="badge ${statusClassName}">${statusText}</span>
+                </td>
+              </tr>
+            `;
+            })
+            .join("");
+        } catch (error) {
+          console.error("Data area dashboard gagal dimuat:", error);
+
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7">Data area gagal dimuat.</td>
+            </tr>
+          `;
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadDashboardSlots();
+        setInterval(loadDashboardSlots, 60000);
+      });
+    </script>
+  </body>
+</html>

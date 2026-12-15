@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Riwayat Parkir | Smart Parking</title>
+    <link rel="stylesheet" href="/global.css" />
+  </head>
+  <body data-protected="true">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/logo-upi.png" alt="Logo UPI" />
+        <div>
+          <h2>Smart Parking</h2>
+          <p>UPI Tasikmalaya</p>
+        </div>
+      </div>
+      <nav class="menu">
+        <a href="/smart_parking_dashboard.html"
+          ><span class="nav-icon">⌂</span><span>Dashboard</span></a
+        >
+        <a href="/data-parkir.html"
+          ><span class="nav-icon">▣</span><span>Data Parkir</span></a
+        >
+        <a href="/riwayat.html"
+          ><span class="nav-icon">◷</span><span>Riwayat</span></a
+        >
+        <a href="/pengaturan-kamera.html"
+          ><span class="nav-icon">◉</span><span>Pengaturan Kamera</span></a
+        >
+        <a href="/pengaturan-slot.html"
+          ><span class="nav-icon">▦</span><span>Pengaturan Slot</span></a
+        >
+      </nav>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="time">
+          <span id="clockDate"></span><br /><b id="clock"></b>
+        </div>
+      </header>
+      <h1 class="page-title">Riwayat Parkir</h1>
+      <p class="subtitle">
+        Filter riwayat dan ekspor data hasil filter ke Excel atau PDF.
+      </p>
+      <section class="card filters" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto; gap: 12px; align-items: end;">
+        <div class="field">
+          <label for="periodFilter">Periode Rentang</label>
+          <select id="periodFilter">
+            <option value="all">Semua Waktu</option>
+            <option value="today">Hari Ini</option>
+            <option value="7">7 Hari Terakhir (Mingguan)</option>
+            <option value="30">30 Hari Terakhir (Bulanan)</option>
+            <option value="90">3 Bulan Terakhir</option>
+            <option value="custom">Pilih Tanggal Manual</option>
+          </select>
+        </div>
+        <div class="field" id="dateFilterWrapper">
+          <label for="dateFilter">Tanggal Spesifik</label>
+          <input id="dateFilter" type="date" />
+        </div>
+        <div class="field">
+          <label for="areaFilter">Area Parkir</label>
+          <select id="areaFilter">
+            <option>Semua Area</option>
+            <option>Area A</option>
+            <option>Area B</option>
+            <option>Area C</option>
+            <option>Area D</option>
+            <option>Area E</option>
+            <option>Area F</option>
+            <option>Area G</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option>Semua Status</option>
+            <option>Tersedia</option>
+            <option>Hampir Penuh</option>
+            <option>Penuh</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-green" onclick="loadHistory()" style="height: 41px;">Tampilkan</button>
+        </div>
+      </section>
+
+      <!-- KPI & MATRIKS METRIK RIWAYAT (Prinsip Slide PPT: KPI & Ringkasan Metrik) -->
+      <div class="grid" style="grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div class="card stat" style="padding: 12px 14px; margin-bottom: 0;">
+          <div class="stat-icon" style="width: 38px; height: 38px; font-size: 17px; background: #e0f2fe; color: #0284c7;">◷</div>
+          <div>
+            <div class="stat-label" style="font-size: 11px; color: #64748b;">Total Data</div>
+            <div class="stat-value" id="totalData" style="font-size: 20px; font-weight: 800; color: #0f172a;">0</div>
+          </div>
+        </div>
+        <div class="card stat" style="padding: 12px 14px; margin-bottom: 0;">
+          <div class="stat-icon" style="width: 38px; height: 38px; font-size: 17px; background: #d1fae5; color: #059669;">✓</div>
+          <div>
+            <div class="stat-label" style="font-size: 11px; color: #64748b;">Tersedia</div>
+            <div class="stat-value" id="availableCount" style="font-size: 20px; font-weight: 800; color: #059669;">0</div>
+          </div>
+        </div>
+        <div class="card stat" style="padding: 12px 14px; margin-bottom: 0;">
+          <div class="stat-icon" style="width: 38px; height: 38px; font-size: 17px; background: #fef3c7; color: #d97706;">!</div>
+          <div>
+            <div class="stat-label" style="font-size: 11px; color: #64748b;">Hampir Penuh</div>
+            <div class="stat-value" id="fullCount" style="font-size: 20px; font-weight: 800; color: #d97706;">0</div>
+          </div>
+        </div>
+        <div class="card stat" style="padding: 12px 14px; margin-bottom: 0;">
+          <div class="stat-icon" style="width: 38px; height: 38px; font-size: 17px; background: #fee2e2; color: #dc2626;">✕</div>
+          <div>
+            <div class="stat-label" style="font-size: 11px; color: #64748b;">Penuh</div>
+            <div class="stat-value" id="criticalFullCount" style="font-size: 20px; font-weight: 800; color: #dc2626;">0</div>
+          </div>
+        </div>
+        <div class="card stat" style="padding: 12px 14px; margin-bottom: 0;">
+          <div class="stat-icon" style="width: 38px; height: 38px; font-size: 17px; background: #ede9fe; color: #7c3aed;">📊</div>
+          <div>
+            <div class="stat-label" style="font-size: 11px; color: #64748b;">Rata-rata Terisi</div>
+            <div class="stat-value" id="avgOccupied" style="font-size: 20px; font-weight: 800; color: #7c3aed;">0%</div>
+          </div>
+        </div>
+      </div>
+      <section class="card">
+        <div class="table-head">
+          <div>
+            <h2 class="table-title">Tabel Riwayat Kondisi Parkir</h2>
+            <p class="muted">Ekspor hanya memuat hasil filter yang dipilih.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" onclick="exportExcel()">
+              Export Excel</button
+            ><button class="btn btn-red" onclick="exportPDF()">
+              Export PDF
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Tanggal</th>
+                <th>Waktu</th>
+                <th>Area</th>
+                <th>Kapasitas</th>
+                <th>Terisi</th>
+                <th>Tersedia</th>
+                <th>Status</th>
+                <th>Sumber</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+          <div class="empty" id="empty">Tidak ada data sesuai filter.</div>
+        </div>
+      </section>
+      <p class="footer-note">Smart Parking · UPI Kampus Tasikmalaya</p>
+    </main>
+    <button
+      class="btn"
+      style="position: fixed; right: 14px; bottom: 14px; z-index: 8"
+      onclick="logoutAdmin()"
+    >
+      Keluar
+    </button>
+    <script src="/auth.js"></script>
+    <script src="/app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+  </body>
+</html>

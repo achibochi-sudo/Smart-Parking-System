@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+Smart-Parking-main/data/
+runs/
+*.pt
+parking_videos/
+*.jpg
+*.backup.js
+__pycache__/
